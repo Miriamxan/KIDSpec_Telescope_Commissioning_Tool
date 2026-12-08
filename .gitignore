@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+config.json
+config.tmp
+data/
+*.fits
+*.fit
+!tests/data/*.fits
+.venv/
+venv/

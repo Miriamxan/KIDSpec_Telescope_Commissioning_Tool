@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIDSpec ODK20 Commissioning Tool</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">KIDSpec · ODK20 Commissioning Tool</div>
+  <div class="topinfo">
+    <span id="dataDir" title="FITS files are saved here"></span>
+    <span id="version"></span>
+  </div>
+</header>
+
+<main class="panels">
+  <!-- one panel per camera, filled from the template below -->
+</main>
+
+<template id="panelTpl">
+  <section class="panel">
+    <div class="panel-head">
+      <h2 class="title"></h2>
+      <span class="badge state">disconnected</span>
+    </div>
+
+    <div class="row">
+      <select class="source" aria-label="Camera"></select>
+      <button class="btn-connect">Connect</button>
+      <button class="btn-disconnect">Disconnect</button>
+      <button class="btn-refresh icon" title="Look for cameras again" aria-label="Refresh camera list">⟳</button>
+    </div>
+
+    <div class="settings">
+      <label><span class="lbl">Exposure <span class="unit">s</span></span>
+        <input class="exposure" type="number" min="0.001" max="600" step="any" value="1"></label>
+      <label><span class="lbl">Gain</span>
+        <input class="gain" type="number" min="0" max="500" step="1" value="100"></label>
+      <label><span class="lbl">Binning</span>
+        <select class="binning"><option>1</option><option>2</option><option>4</option></select></label>
+      <label><span class="lbl">USB bandwidth <span class="unit">%</span></span>
+        <input class="usb" type="number" min="40" max="100" step="1" value="45"></label>
+      <label><span class="lbl">Plate scale <span class="unit">″/px</span></span>
+        <input class="platescale" type="number" min="0" step="0.001" placeholder="unknown"></label>
+    </div>
+
+    <div class="row actions">
+      <button class="btn-live primary">Start live</button>
+      <button class="btn-stop">Stop after this frame</button>
+      <button class="btn-snap">Single frame</button>
+      <button class="btn-abort danger">Abort</button>
+      <button class="btn-save">Save FITS</button>
+    </div>
+
+    <div class="progress" hidden>
+      <div class="bar"><div class="fill"></div></div>
+      <span class="ptext"></span>
+    </div>
+
+    <div class="toolbar">
+      <div class="tools" role="group" aria-label="Click tool">
+        <button class="tool tool-star active" data-tool="star">Select star</button>
+        <button class="tool tool-fibre" data-tool="fibre" hidden>Set fibre centre</button>
+        <button class="tool" data-tool="pan">Pan</button>
+      </div>
+      <div class="view">
+        <button class="btn-zoom-fit">Fit</button>
+        <button class="btn-zoom-fibre" hidden>Zoom to fibre</button>
+        <button class="btn-zoom-star">Zoom to star</button>
+        <label class="chk"><input type="checkbox" class="show-overlay" checked> Overlay</label>
+      </div>
+    </div>
+
+    <div class="viewer">
+      <canvas class="canvas"></canvas>
+      <div class="empty">No image yet</div>
+      <div class="cursor"></div>
+    </div>
+    <p class="hint">Scroll to zoom · drag to pan · click to use the selected tool</p>
+
+    <div class="fibre-box" hidden>
+      <h3>Fibre target</h3>
+      <div class="settings">
+        <label><span class="lbl">Centre X <span class="unit">px</span></span>
+        <input class="fx" type="number" step="0.1"></label>
+        <label><span class="lbl">Centre Y <span class="unit">px</span></span>
+        <input class="fy" type="number" step="0.1"></label>
+        <label><span class="lbl">Radius <span class="unit">px</span></span>
+        <input class="fr" type="number" min="1" step="0.1"></label>
+        <label><span class="lbl">Diameter <span class="unit">″</span></span>
+        <input class="fdia" type="text" readonly tabindex="-1"></label>
+      </div>
+      <div class="row">
+        <button class="btn-fibre-apply">Apply</button>
+        <button class="btn-fibre-detect" title="Light the fibre from behind, take an image, then press">Detect lit fibre</button>
+        <label class="chk"><input type="checkbox" class="flock"> Lock position</label>
+      </div>
+      <p class="small">Coordinates are full-frame, unbinned sensor pixels. They stay valid while the camera and fibre holder are not moved.</p>
+    </div>
+
+    <div class="readout">
+      <div class="metric"><span>Star X, Y</span><b class="m-xy">–</b></div>
+      <div class="metric"><span>FWHM</span><b class="m-fwhm">–</b></div>
+      <div class="metric"><span>Peak / SNR</span><b class="m-peak">–</b></div>
+      <div class="metric fibre-only" hidden><span>Offset from fibre</span><b class="m-fib">–</b></div>
+      <div class="metric guide-only" hidden><span>Drift from reference</span><b class="m-drift">–</b></div>
+    </div>
+    <div class="status-line"></div>
+
+    <div class="plot-wrap">
+      <div class="plot-head">
+        <span>Star position vs time <span class="small">(dx blue, dy orange, px)</span></span>
+        <button class="btn-ref small-btn">Set reference here</button>
+      </div>
+      <canvas class="plot" height="110"></canvas>
+    </div>
+
+    <div class="message"></div>
+  </section>
+</template>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
